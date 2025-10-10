@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from 'sonner'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,16 +28,8 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}
       >
-        <div className="relative flex min-h-screen w-full">
-          <div
-            className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat opacity-[0.13]"
-            style={{
-              backgroundImage:
-                "url('https://cdn.wallpapersafari.com/34/90/H4LJez.jpg')",
-              backgroundAttachment: "fixed",
-            }}
-          />
-        </div>
+
+        <Toaster />
         {children}
       </body>
     </html>
