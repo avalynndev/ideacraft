@@ -12,8 +12,8 @@ const CATEGORIES_MAP = Object.fromEntries(
 );
 
 const IdeaSchema = z.object({
-  title: z.string().max(60),
-  description: z.string().max(500),
+  title: z.string().max(30),
+  description: z.string().max(400),
   strength: z.number().int().min(70).max(100),
 });
 
