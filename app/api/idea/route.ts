@@ -93,7 +93,6 @@ Randomize within that logical range.
 
     let { title, description, strength } = result.object;
 
-    // 🧠 Post-tune the "strength" for realism:
     if (strength < 78 && Math.random() > 0.5)
       strength = 78 + Math.floor(Math.random() * 8);
     if (strength > 94 && Math.random() > 0.4)
