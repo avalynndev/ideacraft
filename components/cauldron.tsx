@@ -810,8 +810,8 @@ export function CauldronPage() {
                           <div className="flex gap-3 pt-4">
                             <Button
                               onClick={() => {
+                                handleSaveIdea();
                                 soundManager.playNotification();
-                                handleSaveIdea;
                               }}
                               className="font-semibold"
                               variant="default"

@@ -91,7 +91,8 @@ Randomize within that logical range.
       temperature: 0.7,
     });
 
-    let { title, description, strength } = result.object;
+    let { strength } = result.object;
+    const { title, description } = result.object;
 
     if (strength < 78 && Math.random() > 0.5)
       strength = 78 + Math.floor(Math.random() * 8);
