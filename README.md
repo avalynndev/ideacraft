@@ -5,6 +5,7 @@ Ideacraft is a creative idea generation tool that helps you come up with innovat
 ## What It Does
 
 The app lets you:
+
 - Choose from over 100 different ingredients like AI, blockchain, virtual reality, biotechnology, and more
 - Select a category for your idea (website, mobile app, AI tool, game, etc.)
 - Drop ingredients into a magical cauldron interface
@@ -40,12 +41,14 @@ The app lets you:
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/avalynndev/ideacraft.git
 cd ideacraft
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
@@ -54,11 +57,13 @@ npm install
    - Copy `.env.example` to `.env`
    - Get a Google AI API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
    - Add your API key to the `.env` file:
+
 ```
 GOOGLE_GENERATIVE_AI_API_KEY=your_api_key_here
 ```
 
 4. Run the development server:
+
 ```bash
 npm run dev
 ```
@@ -106,6 +111,7 @@ ideacraft/
 ## How Ideas Are Generated
 
 The app uses Google's Gemini AI with a carefully crafted prompt that:
+
 - Combines your selected ingredients into coherent concepts
 - Generates realistic startup ideas with proper titles and descriptions
 - Assigns a "strength" score (70-100) based on feasibility and innovation

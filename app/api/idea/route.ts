@@ -5,11 +5,11 @@ import { google } from "@ai-sdk/google";
 import { INGREDIENTS, CATEGORIES } from "@/lib/constants";
 
 const INGREDIENTS_MAP: Record<string, string> = Object.fromEntries(
-  INGREDIENTS.map((i) => [i.id, i.name])
+  INGREDIENTS.map((i) => [i.id, i.name]),
 );
 
 const CATEGORIES_MAP: Record<string, string> = Object.fromEntries(
-  CATEGORIES.map((c) => [c.id, c.name])
+  CATEGORIES.map((c) => [c.id, c.name]),
 );
 
 const IdeaSchema = z.object({
@@ -29,14 +29,14 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "At least 2 ingredients required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!category) {
       return NextResponse.json(
         { error: "Category is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -112,7 +112,7 @@ Focus on realism, novelty, and human relevance. The output should feel original 
         ingredients: [],
         category: "",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

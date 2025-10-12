@@ -47,7 +47,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 export function CauldronPage() {
   const [droppedIngredients, setDroppedIngredients] = useState<string[]>([]);
   const [category, setCategory] = useState<string>("");
-    const { toggleSidebar } = useSidebar();
+  const { toggleSidebar } = useSidebar();
   const [isBrewing, setIsBrewing] = useState(false);
   const [generatedIdea, setGeneratedIdea] = useState<Idea | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -197,8 +197,8 @@ export function CauldronPage() {
                       const query = e.target.value.toLowerCase();
                       setFilteredIngredients(
                         INGREDIENTS.filter((ingredient) =>
-                          ingredient.name.toLowerCase().includes(query)
-                        )
+                          ingredient.name.toLowerCase().includes(query),
+                        ),
                       );
                     }}
                   />

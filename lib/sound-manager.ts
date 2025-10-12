@@ -26,7 +26,7 @@ class SoundManager {
   private playTone(
     frequency: number,
     duration: number,
-    type: OscillatorType = "sine"
+    type: OscillatorType = "sine",
   ) {
     if (!this.enabled) return;
 
@@ -44,7 +44,7 @@ class SoundManager {
       gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
       gainNode.gain.exponentialRampToValueAtTime(
         0.01,
-        ctx.currentTime + duration
+        ctx.currentTime + duration,
       );
 
       oscillator.start(ctx.currentTime);

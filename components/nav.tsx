@@ -8,11 +8,9 @@ import Image from "next/image";
 import { soundManager } from "@/lib/sound-manager";
 
 export default function Navbar() {
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     setSoundEnabled(soundManager.isEnabled());
   }, []);
 
@@ -44,7 +42,7 @@ export default function Navbar() {
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-2">
-        {mounted && ( 
+        {soundEnabled !== null && (
           <Button variant="outline" size="icon" onClick={toggleSound}>
             {soundEnabled ? (
               <Volume2 className="w-5 h-5" />

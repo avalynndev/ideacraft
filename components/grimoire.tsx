@@ -38,10 +38,6 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
   const [isLoading, setIsLoading] = useState(false);
   const [filter, setFilter] = useState<"all" | "favorites">("all");
 
-  useEffect(() => {
-    loadIdeas();
-  }, []);
-
   const loadIdeas = () => {
     setIsLoading(true);
     setTimeout(() => {
@@ -50,6 +46,10 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
       setIsLoading(false);
     }, 300);
   };
+
+  useEffect(() => {
+    loadIdeas();
+  }, []);
 
   const handleReload = () => {
     loadIdeas();
@@ -92,20 +92,19 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
   };
 
   const filteredIdeas = ideas.filter((idea) =>
-    filter === "favorites" ? idea.isFavorite : true
+    filter === "favorites" ? idea.isFavorite : true,
   );
 
   return (
     <SidebarInset
       className={cn(
         "m-2 rounded-xl border bg-transparent shadow-sm flex-col h-[calc(100vh-3.75rem)]",
-        page ? "flex" : "hidden xl:flex"
+        page ? "flex" : "hidden xl:flex",
       )}
     >
       <ScrollArea className="h-full [&>div>div::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <header className="sticky top-0 z-50 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-transparent backdrop-blur rounded-t-xl transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-          <div
-            className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+          <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
             {page ? (
               <Link href="/">
                 <Home className="w-6 h-6 text-muted-foreground -ml-1" />
@@ -167,11 +166,14 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
                   "grid gap-4",
                   page
                     ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                    : "grid-cols-1 2xl:grid-cols-2"
+                    : "grid-cols-1 2xl:grid-cols-2",
                 )}
               >
                 {filteredIdeas.map((idea) => (
-                  <Card key={idea.id} className="border bg-transparent backdrop-blur">
+                  <Card
+                    key={idea.id}
+                    className="border bg-transparent backdrop-blur"
+                  >
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <CardTitle className="text-lg font-semibold">
@@ -257,7 +259,7 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
                     {ideas.length > 0
                       ? Math.round(
                           ideas.reduce((sum, i) => sum + i.strength, 0) /
-                            ideas.length
+                            ideas.length,
                         )
                       : 0}
                     %

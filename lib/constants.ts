@@ -106,7 +106,6 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "imagination", name: "Creative Thinking", icon: "🎇" },
 ];
 
-
 export const CATEGORIES: Category[] = [
   { id: "website", name: "Website 🌐" },
   { id: "app", name: "Mobile App 📱" },
