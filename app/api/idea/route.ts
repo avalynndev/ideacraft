@@ -4,11 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { google } from "@ai-sdk/google";
 import { INGREDIENTS, CATEGORIES } from "@/lib/constants";
 
-const INGREDIENTS_MAP: Record<string, string> = Object.fromEntries(
+const INGREDIENTS_MAP = Object.fromEntries(
   INGREDIENTS.map((i) => [i.id, i.name]),
 );
-
-const CATEGORIES_MAP: Record<string, string> = Object.fromEntries(
+const CATEGORIES_MAP = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c.name]),
 );
 
@@ -26,24 +25,21 @@ export async function POST(req: NextRequest) {
       !ingredientIds ||
       !Array.isArray(ingredientIds) ||
       ingredientIds.length < 2
-    ) {
+    )
       return NextResponse.json(
         { error: "At least 2 ingredients required" },
         { status: 400 },
       );
-    }
 
-    if (!category) {
+    if (!category)
       return NextResponse.json(
         { error: "Category is required" },
         { status: 400 },
       );
-    }
 
     const ingredientNames = ingredientIds
       .map((id: string) => INGREDIENTS_MAP[id])
       .filter(Boolean);
-
     const categoryName =
       CATEGORIES_MAP[category]
         ?.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "")
@@ -65,33 +61,34 @@ export async function POST(req: NextRequest) {
     ];
     const randomTone = tones[Math.floor(Math.random() * tones.length)];
 
-    const prompt = `You are a ${randomTone} tech expert in emerging technologies and startup innovation.
+    const prompt = `
+You are a ${randomTone} expert in emerging technologies.
 
-Task:
-Generate one groundbreaking ${categoryName} idea that combines these technologies/concepts:
+Generate ONE realistic and creative ${categoryName} startup idea combining:
 ${ingredientNames.join(", ")}.
 
-Your output must strictly follow this structure:
-- Title: (under 30 characters, catchy, creative)
-- Description: (under 400 characters, explain the idea, purpose, and target users)
-- Strength: (integer between 70–100, based on the criteria below)
+Structure (strictly):
+- Title: (under 30 chars)
+- Description: (under 400 chars)
+- Strength: (integer 70–100; see below)
 
-Strength Guidelines:
-- 70–77 → Risky or highly experimental, with limited short-term feasibility.
-- 78–85 → Creative and feasible, though may need refinement or validation.
-- 86–94 → Realistically strong, highly innovative, and commercially or socially impactful.
-- 95–100 → Breakthrough-level concept with exceptional market readiness — rare and exceptional.
+Strength meaning:
+70–77 → risky or highly experimental  
+78–85 → creative and feasible  
+86–94 → strong, innovative, impactful  
+95–100 → breakthrough-level (rare)
 
-Most realistic ideas should fall between 78–94. Use your judgment to assign a believable score.
-Avoid always choosing the same number. 
-
-Focus on realism, novelty, and human relevance. The output should feel original and grounded.`;
+Choose a believable number based on how futuristic or feasible the idea is.
+If it's wild → lower end.  
+If it's solid and market-ready → higher end.  
+Randomize within that logical range.
+`;
 
     const result = await generateObject({
       model: google("gemini-2.0-flash-exp"),
       schema: IdeaSchema,
       prompt,
-      temperature: 0.9,
+      temperature: 0.7,
     });
 
     const idea = {
