@@ -85,11 +85,12 @@ export function CauldronPage() {
   const removeIngredient = (ingredientId: string) => {
     setDroppedIngredients((prev) => prev.filter((id) => id !== ingredientId));
     setGeneratedIdea(null);
-    soundManager.playDrop();
+    soundManager.playPop();
   };
 
   const brewIdea = async () => {
     if (droppedIngredients.length < 2 || !category) {
+      soundManager.playError();
       return;
     }
 
@@ -99,9 +100,11 @@ export function CauldronPage() {
     try {
       const idea = await generateIdea(droppedIngredients, category);
       setGeneratedIdea(idea);
+      soundManager.playSuccess();
       setShowIdeaDialog(true);
     } catch (error) {
       console.error("Error brewing idea:", error);
+      soundManager.playError();
     } finally {
       setIsBrewing(false);
     }
@@ -109,10 +112,11 @@ export function CauldronPage() {
 
   const handleSurpriseBrew = async () => {
     if (!category) {
+      soundManager.playError();
       return;
     }
 
-    soundManager.playSparkle();
+    soundManager.playPing();
     const randomCount = Math.floor(Math.random() * 2) + 2;
     const shuffled = [...INGREDIENTS].sort(() => Math.random() - 0.5);
     const selected = shuffled.slice(0, randomCount).map((i) => i.id);
@@ -124,9 +128,11 @@ export function CauldronPage() {
       try {
         const idea = await generateIdea(selected, category);
         setGeneratedIdea(idea);
+        soundManager.playSuccess();
         setShowIdeaDialog(true);
       } catch (error) {
         console.error("Error brewing surprise idea:", error);
+        soundManager.playError();
       } finally {
         setIsBrewing(false);
       }
@@ -136,7 +142,7 @@ export function CauldronPage() {
   const handleSaveIdea = () => {
     if (generatedIdea) {
       saveIdea(generatedIdea);
-      soundManager.playSparkle();
+      soundManager.playNotification();
       setShowIdeaDialog(false);
       setGeneratedIdea(null);
       setDroppedIngredients([]);
@@ -231,7 +237,9 @@ export function CauldronPage() {
                               ingredient.id,
                             ]);
                             setGeneratedIdea(null);
-                            soundManager.playDrop();
+                            soundManager.playBubble();
+                          } else {
+                            soundManager.playPop();
                           }
                         }}
                       >
@@ -701,7 +709,7 @@ export function CauldronPage() {
                     {isBrewing && (
                       <div className="text-center bg-transparent backdrop-blur-sm p-10 rounded-2xl shadow-2xl">
                         <Sparkles className="w-20 h-20 mx-auto mb-4 animate-spin text-violet-500" />
-                        <p className="text-2xl font-semibold text-foreground">
+                        <p className="text-2xl font-semibold text-white">
                           Crafting your idea...
                         </p>
                       </div>
@@ -734,7 +742,13 @@ export function CauldronPage() {
                   </Button>
                 </div>
 
-                <Select onValueChange={setCategory} value={category}>
+                <Select
+                  onValueChange={(val) => {
+                    setCategory(val);
+                    soundManager.playBubble();
+                  }}
+                  value={category}
+                >
                   <SelectTrigger className="w-[150px] py-4 mt-6">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
@@ -747,7 +761,13 @@ export function CauldronPage() {
                   </SelectContent>
                 </Select>
 
-                <Keerthi open={showIdeaDialog} onOpenChange={setShowIdeaDialog}>
+                <Keerthi
+                  open={showIdeaDialog}
+                  onOpenChange={(open) => {
+                    setShowIdeaDialog(open);
+                    if (!open) soundManager.playLose();
+                  }}
+                >
                   <KeerthiContent className="max-w-2xl pb-12">
                     <KeerthiHeader>
                       <KeerthiTitle className="text-2xl font-bold">
@@ -789,7 +809,10 @@ export function CauldronPage() {
 
                           <div className="flex gap-3 pt-4">
                             <Button
-                              onClick={handleSaveIdea}
+                              onClick={() => {
+                                soundManager.playNotification();
+                                handleSaveIdea;
+                              }}
                               className="font-semibold"
                               variant="default"
                             >
@@ -800,6 +823,7 @@ export function CauldronPage() {
                                 setShowIdeaDialog(false);
                                 setGeneratedIdea(null);
                                 setDroppedIngredients([]);
+                                soundManager.playLose();
                               }}
                               variant="outline"
                             >

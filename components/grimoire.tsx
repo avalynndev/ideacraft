@@ -60,13 +60,24 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
   const handleDelete = (id: string) => {
     deleteIdea(id);
     loadIdeas();
-    soundManager.playDrop();
+    soundManager.playPop();
   };
 
   const handleToggleFavorite = (id: string) => {
+    const idea = ideas.find((i) => i.id === id);
     toggleFavorite(id);
     loadIdeas();
-    soundManager.playSparkle();
+
+    if (idea?.isFavorite) {
+      soundManager.playDrop();
+    } else {
+      soundManager.playBubble();
+    }
+  };
+
+  const handleFilterChange = (v: "all" | "favorites") => {
+    setFilter(v);
+    soundManager.playClick();
   };
 
   const getIngredientById = (id: string) =>
@@ -104,10 +115,10 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
       )}
     >
       <ScrollArea className="h-full [&>div>div::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <header className="sticky top-0 z-50 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-transparent backdrop-blur rounded-t-xl transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+        <header className="sticky top-0 z-50 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-transparent backdrop-blur rounded-t-xl transition-[width,height] ease-linear">
           <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
             {page ? (
-              <Link href="/">
+              <Link href="/" onClick={() => soundManager.playPing()}>
                 <Home className="w-6 h-6 text-muted-foreground -ml-1" />
               </Link>
             ) : (
@@ -137,10 +148,7 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Select
-                    value={filter}
-                    onValueChange={(v: "all" | "favorites") => setFilter(v)}
-                  >
+                  <Select value={filter} onValueChange={handleFilterChange}>
                     <SelectTrigger className="w-[140px]">
                       <SelectValue />
                     </SelectTrigger>
