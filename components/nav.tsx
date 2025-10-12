@@ -11,7 +11,12 @@ export default function Navbar() {
   const [soundEnabled, setSoundEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setSoundEnabled(soundManager.isEnabled());
+    async function loadSoundState() {
+      const enabled = await Promise.resolve(soundManager.isEnabled());
+      setSoundEnabled(enabled);
+    }
+
+    loadSoundState();
   }, []);
 
   const toggleSound = () => {

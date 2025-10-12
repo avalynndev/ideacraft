@@ -38,13 +38,14 @@ export function GrimoirePage({ page = false }: { page?: boolean }) {
   const [isLoading, setIsLoading] = useState(false);
   const [filter, setFilter] = useState<"all" | "favorites">("all");
 
-  const loadIdeas = () => {
+  const loadIdeas = async () => {
     setIsLoading(true);
-    setTimeout(() => {
-      const saved = getSavedIdeas();
+    try {
+      const saved = await getSavedIdeas();
       setIdeas(saved.sort((a, b) => b.timestamp - a.timestamp));
+    } finally {
       setIsLoading(false);
-    }, 300);
+    }
   };
 
   useEffect(() => {
