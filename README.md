@@ -13,7 +13,7 @@ Ideacraft is a creative idea generation tool that helps you come up with innovat
 
 It has a magical cauldron where you drop in various "ingredients" (technologies, fields, concepts) and it brews up unique business ideas for you.
 
-Here is the [video]() showcasing the abilities of this wonderful website.
+Here is the [video](https://www.youtube.com/watch?v=Mf2664v5-o8) showcasing the abilities of this wonderful website.
 
 # 🔥Features
 
