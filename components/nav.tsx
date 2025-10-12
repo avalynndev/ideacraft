@@ -1,19 +1,36 @@
 "use client";
-import { Clapperboard, Clipboard, User, ChevronDown } from "lucide-react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Volume2, VolumeX } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import Image from "next/image";
+import { soundManager } from "@/lib/sound-manager";
 
 export default function Navbar() {
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setSoundEnabled(soundManager.isEnabled());
+  }, []);
+
+  const toggleSound = () => {
+    const newState = soundManager.toggle();
+    setSoundEnabled(newState);
+  };
+
   return (
     <header className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 py-2 sm:px-2 pt-4">
       <div className="flex min-w-0 flex-1 items-center">
         <div className="mr-1 flex">
           <Link
-            className="flex items-center gap-1.5 px-1 text-sm size-8 w-auto rounded-md py-1.5 border-0"
+            className="flex items-center text-sm size-8 w-auto rounded-md py-1.5 border-0"
             href="/"
           >
-            <Clapperboard />
-            <span className="sr-only">IdeaCraft</span>
+            <Image src="/icon0.svg" alt="Icon" height="44" width="44" />
+            <span className="sr-only">Idea Craft</span>
           </Link>
         </div>
 
@@ -21,11 +38,21 @@ export default function Navbar() {
           /
         </span>
 
-        <div className="flex min-w-0 flex-1 items-center truncate text-start text-sm font-medium leading-[20px] pl-4">
-          <div className="max-w-64 truncate pr-2">IdeaCraft</div>
+        <div className="flex min-w-0 flex-1 items-center truncate text-start text-sm font-medium leading-[20px] pl-2">
+          <div className="max-w-64 truncate pr-1">Idea Craft</div>
         </div>
       </div>
+
       <div className="flex flex-1 items-center justify-end gap-2">
+        {mounted && ( 
+          <Button variant="outline" size="icon" onClick={toggleSound}>
+            {soundEnabled ? (
+              <Volume2 className="w-5 h-5" />
+            ) : (
+              <VolumeX className="w-5 h-5" />
+            )}
+          </Button>
+        )}
         <ThemeToggle />
       </div>
     </header>

@@ -1,20 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Wand2, X, MoreHorizontal } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Sparkles, Wand2, X, MoreHorizontal, Search } from "lucide-react";
+import { generateIdea, saveIdea } from "@/lib/idea-generator";
+import { soundManager } from "@/lib/sound-manager";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
 import { Progress } from "@/components/ui/progress";
-import { IconInnerShadowTop } from "@tabler/icons-react";
-import { ChevronRight } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { IconBook } from "@tabler/icons-react";
 import {
   Sidebar,
   SidebarContent,
@@ -24,68 +18,42 @@ import {
   SidebarMenuItem,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarInset,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Link from "next/link";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Header } from "./header";
-import { ScrollArea } from "./ui/scroll-area";
-import { ShootingStars } from "./ui/shooting-stars";
-import { StarsBackground } from "./ui/stars-background";
+  Keerthi,
+  KeerthiTrigger,
+  KeerthiContent,
+  KeerthiDescription,
+  KeerthiHeader,
+  KeerthiTitle,
+  KeerthiBody,
+} from "@/components/ui/keerthi";
+import { Idea } from "@/types";
+import { INGREDIENTS, CATEGORIES } from "@/lib/constants";
+import { Separator } from "./ui/separator";
+import { Badge } from "./ui/badge";
+import { useSidebar } from "@/components/ui/sidebar";
 
-const INGREDIENTS = [
-  { id: "ai", name: "AI", icon: "🤖", color: "from-blue-500 to-cyan-500" },
-  {
-    id: "blockchain",
-    name: "Blockchain",
-    icon: "⛓️",
-    color: "from-purple-500 to-pink-500",
-  },
-  { id: "vr", name: "VR", icon: "🥽", color: "from-indigo-500 to-blue-500" },
-  { id: "iot", name: "IoT", icon: "📡", color: "from-green-500 to-teal-500" },
-  {
-    id: "quantum",
-    name: "Quantum",
-    icon: "⚛️",
-    color: "from-violet-500 to-purple-500",
-  },
-  {
-    id: "social",
-    name: "Social",
-    icon: "👥",
-    color: "from-pink-500 to-rose-500",
-  },
-  {
-    id: "gaming",
-    name: "Gaming",
-    icon: "🎮",
-    color: "from-red-500 to-orange-500",
-  },
-  {
-    id: "health",
-    name: "Health",
-    icon: "❤️",
-    color: "from-rose-500 to-pink-500",
-  },
-];
-
-export default function CauldronPage() {
+export function CauldronPage() {
   const [droppedIngredients, setDroppedIngredients] = useState<string[]>([]);
+  const [category, setCategory] = useState<string>("");
+    const { toggleSidebar } = useSidebar();
   const [isBrewing, setIsBrewing] = useState(false);
-  const [generatedIdea, setGeneratedIdea] = useState<any>(null);
+  const [generatedIdea, setGeneratedIdea] = useState<Idea | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [showAllIngredients, setShowAllIngredients] = useState(false);
+  const [showIdeaDialog, setShowIdeaDialog] = useState(false);
+  const [filteredIngredients, setFilteredIngredients] = useState(INGREDIENTS);
 
   const MAX_VISIBLE_INGREDIENTS = 3;
 
@@ -110,43 +78,69 @@ export default function CauldronPage() {
     if (ingredientId && !droppedIngredients.includes(ingredientId)) {
       setDroppedIngredients((prev) => [...prev, ingredientId]);
       setGeneratedIdea(null);
+      soundManager.playDrop();
     }
   };
 
   const removeIngredient = (ingredientId: string) => {
     setDroppedIngredients((prev) => prev.filter((id) => id !== ingredientId));
     setGeneratedIdea(null);
+    soundManager.playDrop();
   };
 
-  const brewIdea = () => {
-    if (droppedIngredients.length < 2) {
+  const brewIdea = async () => {
+    if (droppedIngredients.length < 2 || !category) {
       return;
     }
 
     setIsBrewing(true);
+    soundManager.playSparkle();
 
-    setTimeout(() => {
-      const idea = {
-        title: "Revolutionary Idea",
-        description: "An innovative concept combining multiple technologies",
-        strength: Math.floor(Math.random() * 30) + 70,
-        ingredients: droppedIngredients,
-      };
+    try {
+      const idea = await generateIdea(droppedIngredients, category);
       setGeneratedIdea(idea);
+      setShowIdeaDialog(true);
+    } catch (error) {
+      console.error("Error brewing idea:", error);
+    } finally {
       setIsBrewing(false);
-    }, 2000);
+    }
   };
 
-  const handleSurpriseBrew = () => {
+  const handleSurpriseBrew = async () => {
+    if (!category) {
+      return;
+    }
+
+    soundManager.playSparkle();
     const randomCount = Math.floor(Math.random() * 2) + 2;
     const shuffled = [...INGREDIENTS].sort(() => Math.random() - 0.5);
     const selected = shuffled.slice(0, randomCount).map((i) => i.id);
     setDroppedIngredients(selected);
     setGeneratedIdea(null);
 
-    setTimeout(() => {
-      brewIdea();
+    setTimeout(async () => {
+      setIsBrewing(true);
+      try {
+        const idea = await generateIdea(selected, category);
+        setGeneratedIdea(idea);
+        setShowIdeaDialog(true);
+      } catch (error) {
+        console.error("Error brewing surprise idea:", error);
+      } finally {
+        setIsBrewing(false);
+      }
     }, 500);
+  };
+
+  const handleSaveIdea = () => {
+    if (generatedIdea) {
+      saveIdea(generatedIdea);
+      soundManager.playSparkle();
+      setShowIdeaDialog(false);
+      setGeneratedIdea(null);
+      setDroppedIngredients([]);
+    }
   };
 
   const getIngredientById = (id: string) =>
@@ -154,7 +148,7 @@ export default function CauldronPage() {
 
   const visibleIngredients = droppedIngredients.slice(
     0,
-    MAX_VISIBLE_INGREDIENTS
+    MAX_VISIBLE_INGREDIENTS,
   );
   const hiddenIngredients = droppedIngredients.slice(MAX_VISIBLE_INGREDIENTS);
 
@@ -163,89 +157,123 @@ export default function CauldronPage() {
       <Sidebar
         collapsible="icon"
         variant="floating"
-        className="inset-y-11 h-[calc(100vh-2.75rem)] bg-transparent"
+        className="inset-y-11 h-[calc(100vh-2.75rem)] bg-transparent block"
       >
-        <SidebarHeader>
+        <SidebarHeader className="pb-4">
           <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="block xl:hidden">
               <SidebarMenuButton
                 asChild
-                tooltip="Home"
+                tooltip="Grimoire"
                 className="data-[slot=sidebar-menu-button]:!p-1.5"
               >
-                <Link href="/">
-                  <IconInnerShadowTop className="!size-5" />
-                  <span className="text-base font-semibold">Home</span>
+                <Link href="/grimoire">
+                  <IconBook className="!size-5" />
+                  <span className="text-base font-semibold">Grimoire</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip="Search"
+                onClick={toggleSidebar}
+                className="data-[slot=sidebar-menu-button]:!p-1.5 hidden group-data-[collapsible=icon]:flex"
+              >
+                <div>
+                  <Search className="!size-5" />
+                  <span className="text-base font-semibold">Grimoire</span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <div className="sticky top-5 z-10 mx-3 mt-2 group-data-[collapsible=icon]:hidden">
+                <div className="relative">
+                  <Input
+                    type="text"
+                    placeholder="Search ingredients..."
+                    className="w-full rounded-xl border bg-background/70 backdrop-blur-md px-4 py-2 text-sm shadow-sm focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary placeholder:text-muted-foreground/60 transition-all duration-300"
+                    onChange={(e) => {
+                      const query = e.target.value.toLowerCase();
+                      setFilteredIngredients(
+                        INGREDIENTS.filter((ingredient) =>
+                          ingredient.name.toLowerCase().includes(query)
+                        )
+                      );
+                    }}
+                  />
+                  <Sparkles className="absolute right-3 top-2.5 size-4 text-muted-foreground/70" />
+                </div>
+              </div>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-
         <SidebarContent>
           <SidebarGroup>
-            <SidebarMenu>
-              {siteConfig.navMain.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <Link href={item.url}>
-                      <item.icon className="!size-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-sm font-semibold">
-              Concept Ingredients
-            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {INGREDIENTS.map((ingredient) => (
-                  <SidebarMenuItem key={ingredient.id}>
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={ingredient.name}
-                      className={`cursor-move transition-all duration-200
-                bg-gradient-to-r ${ingredient.color} text-white
-                hover:opacity-90 active:scale-95
-                font-medium text-sm
-              `}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, ingredient.id)}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">{ingredient.icon}</span>
-                        <span>{ingredient.name}</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {filteredIngredients.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+                    <p>No ingredients found</p>
+                  </div>
+                ) : (
+                  filteredIngredients.map((ingredient) => (
+                    <SidebarMenuItem key={ingredient.id}>
+                      <SidebarMenuButton
+                        tooltip={ingredient.name}
+                        className="cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-95 font-medium text-sm hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50"
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, ingredient.id)}
+                        onClick={() => {
+                          if (!droppedIngredients.includes(ingredient.id)) {
+                            setDroppedIngredients((prev) => [
+                              ...prev,
+                              ingredient.id,
+                            ]);
+                            setGeneratedIdea(null);
+                            soundManager.playDrop();
+                          }
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-base">{ingredient.icon}</span>
+                          <span className="truncate">{ingredient.name}</span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))
+                )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
       <SidebarInset className="m-2 rounded-xl border bg-transparent shadow-md flex flex-col h-[calc(100vh-3.75rem)]">
-        <Header />
+        <header className="sticky top-0 z-50 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-transparent backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) rounded-t-xl">
+          <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mx-2 data-[orientation=vertical]:h-4"
+            />
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-medium">Home</h1>
+            </div>
+          </div>
+        </header>
         <main className="container mx-auto px-4 overflow-x-hidden md:overflow-visible">
-          <div className="min-h-screen overflow-hidden relative">
-            <ShootingStars />
-            <StarsBackground />
-            <div className="flex h-[calc(100vh-5.75rem)] gap-0 overflow-hidden">
-              <div className="flex-1 flex flex-col items-center justify-center translate-y-[-15%] overflow-y-none">
+          <div className="overflow-hidden relative">
+            <div className="flex h-[calc(100vh-7rem)] gap-0 overflow-hidden">
+              <div className="flex-1 flex flex-col items-center justify-center translate-y-[-19%] overflow-y-none">
                 <div
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
-                  className={`
-            relative w-full max-w-3xl mx-auto
-            transition-all duration-300
-            ${dragOver ? "scale-105" : "scale-100"}
-          `}
+                  className={`relative w-full max-w-3xl mx-auto transition-all duration-300 ${
+                    dragOver ? "scale-105" : "scale-100"
+                  }`}
                 >
+                  {/** AI Generated SVG */}
                   <svg
                     viewBox="0 0 800 900"
                     className={`w-full h-auto drop-shadow-2xl ${
@@ -585,35 +613,28 @@ export default function CauldronPage() {
                     />
                   </svg>
 
-                  {/* Content Overlay */}
                   <div
                     className="absolute inset-0 flex items-center justify-center pointer-events-none"
                     style={{ top: "20%" }}
                   >
                     {droppedIngredients.length === 0 && !isBrewing && (
-                      <div className="text-center bg-muted backdrop-blur-sm p-8 rounded-2xl shadow-xl">
-                        <Sparkles className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                        <p className="text-lg font-medium">
+                      <div className="text-center bg-background/2 backdrop-blur-xl md:p-8 p-4 rounded-2xl shadow-xl text-white dark:text-foreground">
+                        <Sparkles className="md:w-16 md:h-16 h-8 w-8 mx-auto mb-4 opacity-50" />
+                        <p className="md:text-lg text-xs font-medium">
                           Drop ingredients into the cauldron
                         </p>
                       </div>
                     )}
 
                     {droppedIngredients.length > 0 && !isBrewing && (
-                      <div className="flex flex-wrap gap-2 p-6 justify-center max-w-md pointer-events-auto">
+                      <div className="flex flex-wrap gap-2 p-6 justify-center max-w-sm pointer-events-auto">
                         {visibleIngredients.map((id) => {
                           const ingredient = getIngredientById(id);
                           return ingredient ? (
                             <div
                               key={id}
                               onClick={() => removeIngredient(id)}
-                              className={`
-                        px-4 py-2 rounded-lg cursor-pointer
-                        bg-gradient-to-r ${ingredient.color}
-                        text-white text-sm font-medium
-                        hover:opacity-80 transition-opacity
-                        flex items-center gap-2 shadow-lg
-                      `}
+                              className={`px-4 py-2 rounded-lg cursor-pointertext-sm font-medium hover:opacity-80 transition-opacity border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 flex items-center gap-2`}
                             >
                               <span>{ingredient.icon}</span>
                               <span>{ingredient.name}</span>
@@ -623,67 +644,63 @@ export default function CauldronPage() {
                         })}
 
                         {hiddenIngredients.length > 0 && (
-                          <Dialog
+                          <Keerthi
                             open={showAllIngredients}
                             onOpenChange={setShowAllIngredients}
                           >
-                            <DialogTrigger asChild>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                className="rounded-lg"
-                              >
+                            <KeerthiTrigger asChild>
+                              <div className="px-4 py-2 rounded-lg cursor-pointertext-sm font-medium hover:opacity-80 transition-opacity border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 flex items-center gap-2">
                                 <MoreHorizontal className="w-4 h-4 mr-1" />+
                                 {hiddenIngredients.length} more
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                              <DialogHeader>
-                                <DialogTitle>All Ingredients</DialogTitle>
-                                <DialogDescription>
+                              </div>
+                            </KeerthiTrigger>
+                            <KeerthiContent className="pb-12">
+                              <KeerthiHeader>
+                                <KeerthiTitle>All Ingredients</KeerthiTitle>
+                                <KeerthiDescription>
                                   Click on any ingredient to remove it from the
                                   cauldron
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="flex flex-wrap gap-2 mt-4">
-                                {droppedIngredients.map((id) => {
-                                  const ingredient = getIngredientById(id);
-                                  return ingredient ? (
-                                    <div
-                                      key={id}
-                                      onClick={() => {
-                                        removeIngredient(id);
-                                        if (
-                                          droppedIngredients.length <=
-                                          MAX_VISIBLE_INGREDIENTS + 1
-                                        ) {
-                                          setShowAllIngredients(false);
-                                        }
-                                      }}
-                                      className={`
-                                px-4 py-2 rounded-lg cursor-pointer
-                                bg-gradient-to-r ${ingredient.color}
-                                text-white text-sm font-medium
-                                hover:opacity-80 transition-opacity
-                                flex items-center gap-2 shadow-lg
-                              `}
-                                    >
-                                      <span>{ingredient.icon}</span>
-                                      <span>{ingredient.name}</span>
-                                      <X className="w-4 h-4" />
-                                    </div>
-                                  ) : null;
-                                })}
-                              </div>
-                            </DialogContent>
-                          </Dialog>
+                                </KeerthiDescription>
+                              </KeerthiHeader>
+                              <KeerthiBody>
+                                <div className="flex flex-wrap gap-2 mt-4">
+                                  {droppedIngredients.map((id) => {
+                                    const ingredient = getIngredientById(id);
+                                    return ingredient ? (
+                                      <div
+                                        key={id}
+                                        onClick={() => {
+                                          removeIngredient(id);
+                                          if (
+                                            droppedIngredients.length <=
+                                            MAX_VISIBLE_INGREDIENTS + 1
+                                          ) {
+                                            setShowAllIngredients(false);
+                                          }
+                                        }}
+                                        className={`
+                                  px-4 py-2 rounded-lg cursor-pointer text-sm font-medium
+                                  hover:opacity-80 transition-opacity hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50
+                                  flex items-center gap-2 shadow-lg
+                                `}
+                                      >
+                                        <span>{ingredient.icon}</span>
+                                        <span>{ingredient.name}</span>
+                                        <X className="w-4 h-4" />
+                                      </div>
+                                    ) : null;
+                                  })}
+                                </div>
+                              </KeerthiBody>
+                            </KeerthiContent>
+                          </Keerthi>
                         )}
                       </div>
                     )}
 
                     {isBrewing && (
                       <div className="text-center bg-transparent backdrop-blur-sm p-10 rounded-2xl shadow-2xl">
-                        <Sparkles className="w-20 h-20 mx-auto mb-4 animate-spin text-pink-500" />
+                        <Sparkles className="w-20 h-20 mx-auto mb-4 animate-spin text-violet-500" />
                         <p className="text-2xl font-semibold text-foreground">
                           Crafting your idea...
                         </p>
@@ -695,9 +712,11 @@ export default function CauldronPage() {
                 <div className="flex gap-4">
                   <Button
                     onClick={brewIdea}
-                    disabled={droppedIngredients.length < 2 || isBrewing}
+                    disabled={
+                      droppedIngredients.length < 2 || !category || isBrewing
+                    }
                     size="lg"
-                    className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold shadow-lg px-8"
+                    className="font-semibold px-8"
                   >
                     <Wand2 className="w-5 h-5 mr-2" />
                     Brew Idea
@@ -705,7 +724,7 @@ export default function CauldronPage() {
 
                   <Button
                     onClick={handleSurpriseBrew}
-                    disabled={isBrewing}
+                    disabled={!category || isBrewing}
                     size="lg"
                     variant="outline"
                     className="font-semibold px-8"
@@ -715,57 +734,83 @@ export default function CauldronPage() {
                   </Button>
                 </div>
 
-                {generatedIdea && (
-                  <Card className="w-full max-w-2xl bg-gradient-to-br from-amber-50/80 to-orange-50/80 dark:from-amber-950/30 dark:to-orange-950/30 border-2 border-amber-300/50 dark:border-amber-700/50 shadow-2xl">
-                    <CardHeader>
-                      <CardTitle className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
-                        {generatedIdea.title}
-                      </CardTitle>
-                      <CardDescription className="text-base text-foreground/80">
-                        {generatedIdea.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center text-sm">
-                          <span className="font-semibold">Potion Strength</span>
-                          <span className="font-bold text-pink-600 dark:text-pink-400 text-lg">
-                            {generatedIdea.strength}%
-                          </span>
-                        </div>
-                        <Progress
-                          value={generatedIdea.strength}
-                          className="h-3"
-                        />
-                      </div>
+                <Select onValueChange={setCategory} value={category}>
+                  <SelectTrigger className="w-[150px] py-4 mt-6">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent className="">
+                    {CATEGORIES.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-                      <div className="flex flex-wrap gap-2 mt-5">
-                        {generatedIdea.ingredients.map((id: string) => {
-                          const ingredient = getIngredientById(id);
-                          return ingredient ? (
-                            <div
-                              key={id}
-                              className={`
-                        px-3 py-1.5 rounded-full text-xs font-medium text-white
-                        bg-gradient-to-r ${ingredient.color} shadow-md
-                      `}
-                            >
-                              {ingredient.icon} {ingredient.name}
+                <Keerthi open={showIdeaDialog} onOpenChange={setShowIdeaDialog}>
+                  <KeerthiContent className="max-w-2xl pb-12">
+                    <KeerthiHeader>
+                      <KeerthiTitle className="text-2xl font-bold">
+                        {generatedIdea?.title}
+                      </KeerthiTitle>
+                      <KeerthiDescription className="text-sm text-foreground/70">
+                        {generatedIdea?.description}
+                      </KeerthiDescription>
+                    </KeerthiHeader>
+
+                    {generatedIdea && (
+                      <KeerthiBody>
+                        <div className="space-y-4">
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center text-sm">
+                              <span className="font-semibold">
+                                Potion Strength
+                              </span>
+                              <span className="font-bold text-lg">
+                                {generatedIdea.strength}%
+                              </span>
                             </div>
-                          ) : null;
-                        })}
-                      </div>
-                    </CardContent>
-                    <CardFooter>
-                      <Button
-                        className="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-semibold"
-                        size="lg"
-                      >
-                        Add to Grimoire
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                )}
+                            <Progress
+                              value={generatedIdea.strength}
+                              className="h-2"
+                            />
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {generatedIdea.ingredients.map((id: string) => {
+                              const ingredient = getIngredientById(id);
+                              return ingredient ? (
+                                <Badge key={id} variant="outline">
+                                  {ingredient.icon} {ingredient.name}
+                                </Badge>
+                              ) : null;
+                            })}
+                          </div>
+
+                          <div className="flex gap-3 pt-4">
+                            <Button
+                              onClick={handleSaveIdea}
+                              className="font-semibold"
+                              variant="default"
+                            >
+                              Add to Grimoire
+                            </Button>
+                            <Button
+                              onClick={() => {
+                                setShowIdeaDialog(false);
+                                setGeneratedIdea(null);
+                                setDroppedIngredients([]);
+                              }}
+                              variant="outline"
+                            >
+                              Discard
+                            </Button>
+                          </div>
+                        </div>
+                      </KeerthiBody>
+                    )}
+                  </KeerthiContent>
+                </Keerthi>
               </div>
             </div>
           </div>
